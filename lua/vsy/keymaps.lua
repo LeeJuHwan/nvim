@@ -19,8 +19,10 @@ local function key_binding(key, command, description, mode, lua)
 	vim.keymap.set(mode, "<leader>" .. key, cmd(command, lua), { desc = description })
 end
 
-local key_menu = require("key-menu")
-key_menu.set("n", "<Space>")
+local wk = require("which-key")
+local function group(prefix, name)
+	wk.add({ { "<leader>" .. prefix, group = name } })
+end
 
 -- Fundamentals
 key_binding("n", "noh", "Clear highlights")
@@ -36,7 +38,7 @@ local gs = "require('gitsigns')"
 -- <Space>h : show change inline, in place, without a diff view (main)
 key_binding("h", gs .. ".preview_hunk_inline()", "Preview hunk (inline)", nil, true)
 -- <Space>H… : other hunk operations
-key_menu.set("n", "<Space>H", { desc = "Git hunks" })
+group("H", "Git hunks")
 key_binding("Hp", gs .. ".preview_hunk()", "Preview hunk (popup)", nil, true)
 key_binding("Hn", gs .. ".nav_hunk('next')", "Next hunk", nil, true)
 key_binding("HN", gs .. ".nav_hunk('prev')", "Prev hunk", nil, true)
@@ -47,7 +49,7 @@ key_binding("Hd", gs .. ".toggle_deleted()", "Toggle deleted lines", nil, true)
 key_binding("Hb", gs .. ".blame_line({ full = true })", "Blame line", nil, true)
 
 -- LSP bindings
-key_menu.set("n", "<Space>l", { desc = "LSP" })
+group("l", "LSP")
 key_binding("lr", "vim.lsp.buf.rename()", "Rename", nil, true)
 key_binding("lR", "vim.lsp.buf.references()", "Find References", nil, true)
 key_binding("ld", "vim.lsp.buf.definition()", "Go to Definition", nil, true)
@@ -55,7 +57,7 @@ key_binding("la", "vim.lsp.buf.code_action()", "Code Action", nil, true)
 key_binding("le", "vim.lsp.diagnostic.get_line_diagnostics()", "Diagnostics", nil, true)
 
 -- Telescope
-key_menu.set("n", "<Space>t", { desc = "Telescope" })
+group("t", "Telescope")
 key_binding("tf", "Telescope find_files", "Find Files")
 key_binding("tg", "Telescope live_grep", "Grep")
 key_binding("tp", "Telescope projects", "Switch project")
@@ -66,6 +68,7 @@ key_binding("tb", "Telescope buffers", "Open buffers")
 key_binding("tc", "Telescope command_history", "Command History")
 
 -- Trouble
+group("T", "Trouble")
 key_binding("Td", "Trouble diagnostics", "Diagnostics")
 key_binding("Tt", "Trouble todo", "TO-DO comments")
 
@@ -76,10 +79,14 @@ key_binding("a", "AerialOpen", "Aerial menu")
 key_binding("o", "Oil", "Edit files (oil)")
 
 -- Tasks
+group("r", "Run")
 key_binding("rt", "TaskRunner", "Run task")
 
 -- Recent work
 key_binding("rw", "RecentWorkMyCommits", "Recent work")
+
+-- Images (img-clip)
+key_binding("p", "PasteImage", "Paste image")
 
 -- Tabs
 -- vim.api.nvim_set_keymap("n", "<leader>ta", ":$tabnew<CR>", { noremap = true })
@@ -90,5 +97,5 @@ key_binding("tc", "CloakToggle", "Cloak toggle")
 key_binding("tl", "CloakPreviewLine", "Cloak preview line")
 
 -- LuaSnip
-key_menu.set("n", "<Space>s", { desc = "Snippets" })
+group("s", "Snippets")
 key_binding("sr", "source ~/.config/nvim/after/plugin/luasnip.lua", "Reload")

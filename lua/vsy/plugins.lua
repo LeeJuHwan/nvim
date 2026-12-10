@@ -29,12 +29,24 @@ require("lazy").setup({
 		end,
 	},
 
-	-- "gc" to comment visual regions/lines
+	-- "gc"/"gcc" commenting is built into neovim 0.10+ (Comment.nvim removed)
+
+	-- jump anywhere on screen with labels (s / S / r / R)
 	{
-		"numToStr/Comment.nvim",
-		config = function()
-			require("Comment").setup()
-		end,
+		"folke/flash.nvim",
+		event = "VeryLazy",
+		opts = {
+			modes = {
+				char = { enabled = false }, -- keep f/t highlighting to eyeliner
+			},
+		},
+		keys = {
+			{ "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
+			{ "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
+			{ "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
+			{ "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+			{ "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Toggle Flash Search" },
+		},
 	},
 
 	-- highlight jump targets for f/F/t/T
@@ -74,15 +86,19 @@ require("lazy").setup({
 	},
 
 	-- ══════════════════════════════════════════════════════════
-	-- Keymap Helper (which-key style)
+	-- Keymap Helper
 	-- ══════════════════════════════════════════════════════════
-	"cetanu/key-menu.nvim",
+	{
+		"folke/which-key.nvim",
+		event = "VeryLazy",
+		opts = { preset = "modern" },
+	},
 
 	-- ══════════════════════════════════════════════════════════
 	-- Git
 	-- ══════════════════════════════════════════════════════════
 	{
-		"TimUntersberger/neogit",
+		"NeogitOrg/neogit",
 		config = function()
 			require("neogit").setup({
 				integrations = {
@@ -184,7 +200,6 @@ require("lazy").setup({
 				"gopls",
 				"dockerls",
 				"bashls",
-				"jdtls",
 				"kotlin_language_server",
 			},
 			automatic_enable = false,
@@ -201,23 +216,21 @@ require("lazy").setup({
 			require("nvim-autopairs").setup({})
 		end,
 	},
-	{ -- language-specific tooling: Rust
-		"simrat39/rust-tools.nvim",
-		config = function()
-			require("rust-tools").setup({})
-		end,
-		dependencies = { "neovim/nvim-lspconfig" },
+	{ -- language-specific tooling: Rust (starts rust-analyzer itself)
+		"mrcjkb/rustaceanvim",
+		lazy = false, -- plugin is already lazy (filetype-based)
+	},
+	{ -- language-specific tooling: Java (starts jdtls itself, see vsy/java.lua)
+		"mfussenegger/nvim-jdtls",
+		ft = "java",
 	},
 
 	-- ── LSP UI & diagnostics ──────────────────────────────────
-	{ -- LSP progress spinner
-		"j-hui/fidget.nvim",
-		branch = "legacy",
-	},
+	"j-hui/fidget.nvim", -- LSP progress spinner
 	"onsails/lspkind-nvim", -- completion-menu icons
 	{ -- diagnostics list panel
 		"folke/trouble.nvim",
-		dependencies = "kyazdani42/nvim-web-devicons",
+		dependencies = "nvim-tree/nvim-web-devicons",
 		config = function()
 			require("trouble").setup({})
 		end,
@@ -309,11 +322,14 @@ require("lazy").setup({
 			require("oil").setup()
 		end,
 	},
-	{ -- prettier vim.ui.select / input
-		"stevearc/dressing.nvim",
-		config = function()
-			require("dressing").setup()
-		end,
+	{ -- prettier vim.ui.select / input (replaces archived dressing.nvim)
+		"folke/snacks.nvim",
+		priority = 1000,
+		lazy = false,
+		opts = {
+			input = { enabled = true },
+			picker = { enabled = true, ui_select = true },
+		},
 	},
 	{ -- replaces messages / cmdline / popupmenu UI
 		"folke/noice.nvim",
@@ -342,12 +358,14 @@ require("lazy").setup({
 			})
 		end,
 	},
-	{ -- highlight hex colors inline
-		"norcalli/nvim-colorizer.lua",
-		lazy = true,
-		config = function()
-			require("colorizer").setup()
-		end,
+	{ -- highlight hex / rgb / tailwind colors inline
+		"brenoprata10/nvim-highlight-colors",
+		opts = {},
+	},
+	{ -- paste clipboard images into markdown (<leader>p)
+		"HakonHarnes/img-clip.nvim",
+		event = "VeryLazy",
+		opts = {},
 	},
 	{ -- indentation guides (│ at every indent level)
 		"saghen/blink.indent",
@@ -357,6 +375,7 @@ require("lazy").setup({
 				scope = { enabled = true, char = "│" },
 			})
 		end,
+	},
 	{ -- render markdown (headings, tables, code blocks, checkboxes) in-buffer
 		"OXY2DEV/markview.nvim",
 		lazy = false, -- markview lazy-loads itself; don't lazy-load it via lazy.nvim
@@ -366,7 +385,6 @@ require("lazy").setup({
 				icon_provider = "devicons", -- nvim-web-devicons is already installed
 			},
 		},
-	},
 	},
 	{ -- nicer quickfix window
 		"stevearc/quicker.nvim",

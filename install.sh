@@ -13,8 +13,8 @@ install_macos() {
     log "Homebrew 설치"
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
-  log "패키지 설치 (neovim, ripgrep, fd, node, git, gh, basedpyright)"
-  brew install neovim ripgrep fd node git gh basedpyright
+  log "패키지 설치 (neovim, ripgrep, fd, node, git, gh, basedpyright, jdtls)"
+  brew install neovim ripgrep fd node git gh basedpyright jdtls
   log "Nerd Font 설치 (JetBrainsMono)"
   brew install --cask font-jetbrains-mono-nerd-font || true
 }
@@ -68,4 +68,4 @@ nvim --headless "+Lazy! sync" +qa
 log "완료. nvim 을 실행하면 mason 이 LSP 를 자동 설치합니다."
 echo
 echo "  터미널 폰트를 'JetBrainsMono Nerd Font' 로 설정하세요 (아이콘 표시)."
-echo "  jdtls(Java17+)/gopls(Go)/rust_analyzer(Rust) 는 해당 런타임이 있어야 동작합니다."
+echo "  jdtls(Java21+)/gopls(Go)/rust_analyzer(Rust) 는 해당 런타임이 있어야 동작합니다."

@@ -2,7 +2,8 @@
 -- Enabled language servers
 -- ════════════════════════════════════════════════════════════
 local servers = {
-	"rust_analyzer",
+	-- rust_analyzer: started by rustaceanvim
+	-- jdtls: started by nvim-jdtls (vsy/java.lua)
 	"ts_ls",
 	"yamlls",
 	"jsonls",
@@ -12,7 +13,6 @@ local servers = {
 	"basedpyright",
 	-- "ty",
 	-- "ruff",
-	"jdtls",
 	"kotlin_language_server",
 }
 
