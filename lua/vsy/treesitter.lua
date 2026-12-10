@@ -23,6 +23,7 @@ local parsers = {
 	"yaml",
 	"kotlin",
 	"markdown",
+	"markdown_inline", -- required by markview.nvim
 }
 
 -- Install / update parsers (async, main-branch API).

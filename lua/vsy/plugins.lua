@@ -357,6 +357,16 @@ require("lazy").setup({
 				scope = { enabled = true, char = "│" },
 			})
 		end,
+	{ -- render markdown (headings, tables, code blocks, checkboxes) in-buffer
+		"OXY2DEV/markview.nvim",
+		lazy = false, -- markview lazy-loads itself; don't lazy-load it via lazy.nvim
+		dependencies = { "nvim-treesitter/nvim-treesitter" },
+		opts = {
+			preview = {
+				icon_provider = "devicons", -- nvim-web-devicons is already installed
+			},
+		},
+	},
 	},
 	{ -- nicer quickfix window
 		"stevearc/quicker.nvim",
