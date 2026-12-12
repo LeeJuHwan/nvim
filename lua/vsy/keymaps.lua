@@ -54,7 +54,11 @@ key_binding("lr", "vim.lsp.buf.rename()", "Rename", nil, true)
 key_binding("lR", "vim.lsp.buf.references()", "Find References", nil, true)
 key_binding("ld", "vim.lsp.buf.definition()", "Go to Definition", nil, true)
 key_binding("la", "vim.lsp.buf.code_action()", "Code Action", nil, true)
+-- conform formatter if one is set for the filetype, otherwise the LSP (e.g. jdtls for Java)
+key_binding("lf", "require('conform').format({ lsp_format = 'fallback' })", "Format", nil, true)
 key_binding("le", "vim.lsp.diagnostic.get_line_diagnostics()", "Diagnostics", nil, true)
+key_binding("li", "vim.lsp.buf.incoming_calls()", "Incoming Calls", nil, true)
+key_binding("lo", "vim.lsp.buf.outgoing_calls()", "Outgoing Calls", nil, true)
 
 -- Telescope
 group("t", "Telescope")

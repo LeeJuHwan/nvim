@@ -31,24 +31,6 @@ require("lazy").setup({
 
 	-- "gc"/"gcc" commenting is built into neovim 0.10+ (Comment.nvim removed)
 
-	-- jump anywhere on screen with labels (s / S / r / R)
-	{
-		"folke/flash.nvim",
-		event = "VeryLazy",
-		opts = {
-			modes = {
-				char = { enabled = false }, -- keep f/t highlighting to eyeliner
-			},
-		},
-		keys = {
-			{ "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
-			{ "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
-			{ "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
-			{ "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
-			{ "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Toggle Flash Search" },
-		},
-	},
-
 	-- highlight jump targets for f/F/t/T
 	{
 		"jinh0/eyeliner.nvim",
@@ -341,6 +323,10 @@ require("lazy").setup({
 		},
 		config = function()
 			require("noice").setup({
+				routes = {
+					-- jdtls re-validates on every edit; hide that noisy progress message
+					{ filter = { event = "lsp", kind = "progress", find = "Validate documents" }, opts = { skip = true } },
+				},
 				lsp = {
 					override = {
 						["vim.lsp.util.convert_input_to_markdown_lines"] = true,
@@ -376,16 +362,6 @@ require("lazy").setup({
 			})
 		end,
 	},
-	{ -- render markdown (headings, tables, code blocks, checkboxes) in-buffer
-		"OXY2DEV/markview.nvim",
-		lazy = false, -- markview lazy-loads itself; don't lazy-load it via lazy.nvim
-		dependencies = { "nvim-treesitter/nvim-treesitter" },
-		opts = {
-			preview = {
-				icon_provider = "devicons", -- nvim-web-devicons is already installed
-			},
-		},
-	},
 	{ -- nicer quickfix window
 		"stevearc/quicker.nvim",
 		ft = "qf",
@@ -408,6 +384,7 @@ require("lazy").setup({
 						"ruff_format",
 						"ruff_organize_imports",
 					},
+					markdown = { "prettierd" },
 					-- Use a sub-list to run only the first available formatter
 					-- javascript = { { "prettierd", "prettier" } },
 				},
@@ -419,7 +396,7 @@ require("lazy").setup({
 					},
 				},
 				format_on_save = {
-					timeout_ms = 500,
+					timeout_ms = 2000,
 					lsp_fallback = false,
 				},
 			})

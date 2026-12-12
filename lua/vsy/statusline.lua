@@ -121,3 +121,17 @@ local generator = function()
 end
 
 require("el").setup({ generator = generator })
+
+-- nvim 0.12+ draws 'statusline' in floating windows too, and express_line sets it
+-- on every window it enters. In pickers (snacks code actions, etc.) that steals a
+-- row from the list and hides the first item, so clear it on floats.
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
+	group = vim.api.nvim_create_augroup("vsy_float_statusline", { clear = true }),
+	callback = function()
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+			if vim.api.nvim_win_get_config(win).relative ~= "" then
+				vim.wo[win].statusline = ""
+			end
+		end
+	end,
+})

@@ -39,11 +39,37 @@ local function start()
 		.. "-"
 		.. vim.fn.sha256(root):sub(1, 8)
 
+	local cmd = {
+		bin,
+		"-data",
+		workspace,
+		-- keep .classpath/.project/.settings/.factorypath out of the project root
+		-- (jdtls reads this as a JVM system property, like vscode-java passes it)
+		"--jvm-arg=-Djava.import.generatesMetadataFilesAtProjectRoot=false",
+	}
+	-- Lombok: jdtls must load lombok as a javaagent, or @Getter/@Setter etc. look missing
+	local lombok = vim.fn.stdpath("data") .. "/lombok.jar"
+	if vim.fn.filereadable(lombok) == 1 then
+		table.insert(cmd, "--jvm-arg=-javaagent:" .. lombok)
+	else
+		vim.notify("lombok.jar not found at " .. lombok .. " — Lombok code will show errors", vim.log.levels.WARN)
+	end
+
+	local settings = {
+		java = {
+			-- keep .classpath/.project/.settings/.factorypath in the jdtls workspace, not the project root
+			import = { generatesMetadataFilesAtProjectRoot = false },
+		},
+	}
+
 	local jdtls = require("jdtls")
 	jdtls.start_or_attach({
-		cmd = { bin, "-data", workspace },
+		cmd = cmd,
 		root_dir = root,
 		capabilities = require("blink.cmp").get_lsp_capabilities(),
+		settings = settings,
+		-- also send at initialize: project import runs before didChangeConfiguration arrives
+		init_options = { settings = settings },
 	})
 
 	-- Java-only refactor keymaps (<leader>j…)
@@ -63,4 +89,42 @@ vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("vsy_java", { clear = true }),
 	pattern = "java",
 	callback = start,
+})
+
+-- ════════════════════════════════════════════════════════════
+-- New/empty .java file → fill in package + class skeleton
+-- (package from the path after src/<set>/java/, class from the file name)
+-- ════════════════════════════════════════════════════════════
+local function fill_skeleton(args)
+	local buf = args.buf
+	local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+	if #lines > 1 or (lines[1] or "") ~= "" then
+		return -- only touch empty files
+	end
+
+	local path = vim.api.nvim_buf_get_name(buf)
+	local class = vim.fn.fnamemodify(path, ":t:r")
+	if class == "" or class == "package-info" or class == "module-info" then
+		return
+	end
+
+	local skeleton = {}
+	local dir = vim.fn.fnamemodify(path, ":h")
+	local pkg = dir:match("/src/[^/]+/java/(.+)$")
+	if pkg then
+		vim.list_extend(skeleton, { "package " .. pkg:gsub("/", ".") .. ";", "" })
+	end
+	vim.list_extend(skeleton, { "public class " .. class .. " {", "}" })
+
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, skeleton)
+	-- cursor on the class line: press `o` to start the body
+	if vim.api.nvim_get_current_buf() == buf then
+		vim.api.nvim_win_set_cursor(0, { #skeleton - 1, 0 })
+	end
+end
+
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost" }, {
+	group = vim.api.nvim_create_augroup("vsy_java_skeleton", { clear = true }),
+	pattern = "*.java",
+	callback = fill_skeleton,
 })
